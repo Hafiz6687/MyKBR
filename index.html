@@ -5731,6 +5731,67 @@ const namaPegawai = namaPegawaiRaw.toUpperCase();
             ${p2PeguamDefendan}
         `;
 
+    } else if (kunci === 'sebutan') {
+        tajukPengadu = `<div class="notis-tajuk">KETUA PENGARAH TENAGA KERJA KES SAMAN NO. ${noKes}<br>ANTARA PENGADU : ${namaP}<br>TERHADAP DEFENDAN : ${namaD}<br>PERKARA: NOTIS SEBUTAN KES</div>`;
+        tajukDefendan = `<div class="notis-tajuk">KETUA PENGARAH TENAGA KERJA KES SAMAN NO. ${noKes}<br>ANTARA PENGADU : ${namaP}<br>TERHADAP DEFENDAN : ${namaD}<br>PERKARA: NOTIS SEBUTAN KES</div>`;
+
+        let lokasiPejabatCetak = "Pejabat Tenaga Kerja Kluang, Jalan Pejabat Kerajaan, 86000 Kluang, Johor Darul Takzim";
+        
+        if (window.tempDataSebutan) {
+            let dSeb = window.tempDataSebutan;
+            
+            let tN = new Date(dSeb.tarikhNotis);
+            if (!isNaN(tN)) tarikhSurat = `${tN.getDate()} ${bulanMY[tN.getMonth()]} ${tN.getFullYear()}`;
+            
+            let pegawaiSeb = dSeb.pegawai.toUpperCase();
+            templateFooterHTML = templateFooterHTML.replace(namaPegawai, pegawaiSeb);
+            
+            if (dSeb.isBerbeza) {
+                let arrTpt = [dSeb.tempatNama, dSeb.a1, dSeb.a2, dSeb.a3].filter(Boolean);
+                let posBdr = [dSeb.pos, dSeb.bdr].filter(Boolean).join(' ');
+                if (posBdr) arrTpt.push(posBdr);
+                if (dSeb.ngr) arrTpt.push(dSeb.ngr);
+                lokasiPejabatCetak = arrTpt.join(', ').toLowerCase().replace(/\b\w/g, s => s.toUpperCase());
+            } else {
+                const statsDiv = document.querySelector('.stats div[contenteditable="true"]');
+                if (statsDiv) {
+                    const lines = statsDiv.innerText.split('\n').map(l => l.trim()).filter(l => l !== '' && !l.startsWith('(') && !l.includes(':') && !l.includes('“'));
+                    if (lines.length > 0) {
+                        lokasiPejabatCetak = lines.join(', ').toLowerCase().replace(/\b\w/g, s => s.toUpperCase());
+                    }
+                }
+            }
+        }
+
+        let ayatDiTempatHadir = (window.tempDataSebutan && window.tempDataSebutan.isBerbeza) 
+            ? `di <strong>${lokasiPejabatCetak}</strong>` 
+            : `di pejabat ini (<strong>${lokasiPejabatCetak}</strong>)`;
+
+        isiPengadu = `
+            <div class="notis-isi">Dengan hormatnya merujuk kepada perkara di atas.</div>
+            <div class="notis-isi">2.<span class="jarak-tab"></span>Adalah dimaklumkan bahawa kes tuntutan tuan/puan terhadap pihak Defendan telah ditetapkan untuk sebutan pada <strong>${tarikhMasaBaruGabung}</strong> ${ayatDiTempatHadir}.</div>
+            <div class="notis-isi">3.<span class="jarak-tab"></span>Tuan/puan adalah dikehendaki hadir pada tarikh, masa dan tempat yang ditetapkan dengan membawa bersama dokumen-dokumen serta bukti-bukti asal (beserta 3 salinan) yang berkaitan dengan tuntutan tuan/puan bagi tujuan penyelesaian.</div>
+            <div class="notis-isi">4.<span class="jarak-tab"></span>Sila ambil perhatian bahawa kes ini boleh dibatalkan sekiranya tuan/puan gagal hadir pada tarikh dan masa yang ditetapkan tersebut.</div>
+        `;
+
+        isiDefendan = `
+            <div class="notis-isi">Dengan hormatnya merujuk kepada perkara di atas.</div>
+            <div class="notis-isi">2.<span class="jarak-tab"></span>Adalah dimaklumkan bahawa satu tuntutan buruh telah difailkan oleh pihak Pengadu terhadap pihak tuan/puan dan kes ini ditetapkan untuk sebutan pada <strong>${tarikhMasaBaruGabung}</strong> ${ayatDiTempatHadir}.</div>
+            <div class="notis-isi">3.<span class="jarak-tab"></span>Tuan/puan adalah dikehendaki hadir pada tarikh, masa dan tempat yang ditetapkan dengan membawa bersama dokumen-dokumen serta rekod pekerjaan yang berkaitan dengan tuntutan ini bagi tujuan penyelesaian.</div>
+        `;
+
+        isiPeguamPengadu = `
+            <div class="notis-isi">Dengan hormatnya merujuk kepada perkara di atas.</div>
+            <div class="notis-isi">2.<span class="jarak-tab"></span>Adalah dimaklumkan bahawa kes tuntutan anak guam tuan terhadap pihak Defendan telah ditetapkan untuk sebutan pada <strong>${tarikhMasaBaruGabung}</strong> ${ayatDiTempatHadir}.</div>
+            <div class="notis-isi">3.<span class="jarak-tab"></span>Tuan diminta mengarahkan anak guam tuan hadir pada tarikh, masa dan tempat yang ditetapkan dengan membawa bersama dokumen-dokumen serta bukti-bukti asal (beserta 3 salinan) yang berkaitan bagi tujuan penyelesaian.</div>
+        `;
+
+        isiPeguamDefendan = `
+            <div class="notis-isi">Dengan hormatnya merujuk kepada perkara di atas.</div>
+            <div class="notis-isi">2.<span class="jarak-tab"></span>Adalah dimaklumkan bahawa kes tuntutan buruh terhadap anak guam tuan telah ditetapkan untuk sebutan pada <strong>${tarikhMasaBaruGabung}</strong> ${ayatDiTempatHadir}.</div>
+            <div class="notis-isi">3.<span class="jarak-tab"></span>Tuan diminta mengarahkan anak guam tuan hadir pada tarikh, masa dan tempat yang ditetapkan dengan membawa bersama dokumen-dokumen serta rekod pekerjaan yang berkaitan bagi tujuan penyelesaian.</div>
+        `;
+        
     } else if (kunci === 'sebutan_semula') {
         let sebabTeks = window.tempSebabSebutanSemula || "defendan gagal hadir.";
 
