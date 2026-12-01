@@ -5730,10 +5730,22 @@ const namaPegawai = namaPegawaiRaw.toUpperCase();
             <div class="notis-isi">Dengan hormatnya merujuk kepada perkara di atas.</div>
             ${p2PeguamDefendan}
         `;
+} else if (kunci === 'sebutan') {
+        let namaPTajuk = namaP;
+        if (kes.dataBorang && kes.dataBorang.inputs) {
+            const inpSeb = kes.dataBorang.inputs;
+            const isMajikanSeb = inpSeb['majikan'] === true || inpSeb['majikan'] === "true";
+            if (!isMajikanSeb && (inpSeb['aduan'] === 'Berkumpulan' || kes.jenisAduan === 'Berkumpulan')) {
+                const bilTotal = parseInt(inpSeb['bilPengadu']) || 1;
+                const bilLain = bilTotal > 1 ? bilTotal - 1 : 0;
+                if (bilLain > 0) {
+                    namaPTajuk = `${namaP} DAN ${bilLain} YANG LAIN`;
+                }
+            }
+        }
 
-    } else if (kunci === 'sebutan') {
-        tajukPengadu = `<div class="notis-tajuk">KETUA PENGARAH TENAGA KERJA KES SAMAN NO. ${noKes}<br>ANTARA PENGADU : ${namaP}<br>TERHADAP DEFENDAN : ${namaD}<br>PERKARA: NOTIS SEBUTAN KES</div>`;
-        tajukDefendan = `<div class="notis-tajuk">KETUA PENGARAH TENAGA KERJA KES SAMAN NO. ${noKes}<br>ANTARA PENGADU : ${namaP}<br>TERHADAP DEFENDAN : ${namaD}<br>PERKARA: NOTIS SEBUTAN KES</div>`;
+        tajukPengadu = `<div class="notis-tajuk">KETUA PENGARAH TENAGA KERJA KES SAMAN NO. ${noKes}<br>ANTARA PENGADU : ${namaPTajuk}<br>TERHADAP DEFENDAN : ${namaD}<br>PERKARA: NOTIS SEBUTAN KES</div>`;
+        tajukDefendan = `<div class="notis-tajuk">KETUA PENGARAH TENAGA KERJA KES SAMAN NO. ${noKes}<br>ANTARA PENGADU : ${namaPTajuk}<br>TERHADAP DEFENDAN : ${namaD}<br>PERKARA: NOTIS SEBUTAN KES</div>`;
 
         let lokasiPejabatCetak = "Pejabat Tenaga Kerja Kluang, Jalan Pejabat Kerajaan, 86000 Kluang, Johor Darul Takzim";
         
