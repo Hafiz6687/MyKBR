@@ -5788,10 +5788,35 @@ const namaPegawai = namaPegawaiRaw.toUpperCase();
             <div class="notis-isi">4.<span class="jarak-tab"></span>Sila ambil perhatian, kes akan dibatalkan sekiranya tuan gagal hadir sebagaimana ketetapan tersebut di atas.</div>
         `;
 
+        let jumlahTuntutanDef = 0;
+        if (kes.dataBorang) {
+            const isMajikanDef = kes.dataBorang.inputs && (kes.dataBorang.inputs['majikan'] === true || kes.dataBorang.inputs['majikan'] === "true");
+            const isBerkumpulanDef = kes.jenisAduan === 'Berkumpulan' || (kes.dataBorang.inputs && kes.dataBorang.inputs['aduan'] === 'Berkumpulan');
+            if (isBerkumpulanDef && !isMajikanDef) {
+                if (kes.dataBorang.tuntutanKetua) {
+                    kes.dataBorang.tuntutanKetua.forEach(t => { let n = parseFloat(t.jumlah); if (!isNaN(n)) jumlahTuntutanDef += n; });
+                }
+                if (kes.dataBorang.tuntutanTambahan) {
+                    for (let k in kes.dataBorang.tuntutanTambahan) {
+                        (kes.dataBorang.tuntutanTambahan[k] || []).forEach(t => { let n = parseFloat(t.jumlah); if (!isNaN(n)) jumlahTuntutanDef += n; });
+                    }
+                }
+            } else if (kes.dataBorang.tuntutanBiasa) {
+                kes.dataBorang.tuntutanBiasa.forEach(t => { let n = parseFloat(t.jumlah); if (!isNaN(n)) jumlahTuntutanDef += n; });
+            }
+        }
+        const jumlahTuntutanDefFormat = jumlahTuntutanDef.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        let ayatKeTempatHadir = (window.tempDataSebutan && window.tempDataSebutan.isBerbeza) 
+            ? `ke <strong>${lokasiPejabatCetak}</strong>` 
+            : `ke pejabat ini`;
+
         isiDefendan = `
             <div class="notis-isi">Dengan hormatnya merujuk kepada perkara di atas.</div>
-            <div class="notis-isi">2.<span class="jarak-tab"></span>Adalah dimaklumkan bahawa satu tuntutan buruh telah difailkan oleh pihak Pengadu terhadap pihak tuan/puan dan kes ini ditetapkan untuk sebutan pada <strong>${tarikhMasaBaruGabung}</strong> ${ayatDiTempatHadir}.</div>
-            <div class="notis-isi">3.<span class="jarak-tab"></span>Tuan/puan adalah dikehendaki hadir pada tarikh, masa dan tempat yang ditetapkan dengan membawa bersama dokumen-dokumen serta rekod pekerjaan yang berkaitan dengan tuntutan ini bagi tujuan penyelesaian.</div>
+            <div class="notis-isi">2.<span class="jarak-tab"></span>Dimaklumkan bahawa pengadu dalam kes ini telah memfailkan tuntutan di bawah Akta Kerja 1955 untuk menuntut daripada defendan wang yang dianggarkan berjumlah <strong>RM${jumlahTuntutanDefFormat}</strong>. Butiran tuntutan adalah sebagaimana Lampiran 1 JTKSM(A)06/01.</div>
+            <div class="notis-isi">3.<span class="jarak-tab"></span>Tuan diminta hadir ${ayatKeTempatHadir} pada <strong>${tarikhText}, ${masaText}</strong> untuk sebutan/perbicaraan kes. Sila ambil perhatian sekiranya kes ini tidak dapat diselesaikan pada hari tersebut, suatu tarikh perbicaraan akan ditetapkan.</div>
+            <div class="notis-isi">4.<span class="jarak-tab"></span>Sila ambil perhatian bahawa sekiranya wakil yang hadir, surat wakil yang ditandatangani oleh Pengarah syarikat, salinan maklumat syarikat (SSM) dan sesalinan KWSP terkini (menunjukkan nama wakil yang hadir) hendaklah ditunjukkan untuk semakan pegawai pendengar.</div>
+            <div class="notis-isi">5.<span class="jarak-tab"></span>Saman akan dikeluarkan sekiranya pihak tuan gagal hadir pada tarikh dan masa yang ditetapkan.</div>
         `;
 
         isiPeguamPengadu = `
