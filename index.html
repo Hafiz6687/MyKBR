@@ -2505,7 +2505,7 @@ Portal rasmi : jtksm.mohr.gov.my
                 </div>
             </div>
 
-            <div class="form-group"><label id="labelNamaPengadu">Nama <span>*</span></label><div class="input-wrapper"><input type="text" id="namaPengadu" placeholder="Nama penuh"></div></div>
+            <div class="form-group"><label id="labelNamaPengadu">Nama <span>*</span></label><div class="input-wrapper"><input type="text" id="namaPengadu" placeholder="Nama penuh" oninput="this.value = this.value.toUpperCase()"></div></div>
 
             <div class="form-group" id="ruanganJantina">
                 <label>Jantina <span>*</span></label>
@@ -2529,13 +2529,13 @@ Portal rasmi : jtksm.mohr.gov.my
             <div class="form-group">
                 <label>Alamat <span>*</span></label>
                 <div class="input-wrapper">
-                    <input type="text" id="alamatPengadu1" style="margin-bottom: 8px;" placeholder="Baris 1">
-                    <input type="text" id="alamatPengadu2" style="margin-bottom: 8px;" placeholder="Baris 2">
-                    <input type="text" id="alamatPengadu3" placeholder="Baris 3">
+                    <input type="text" id="alamatPengadu1" style="margin-bottom: 8px;" placeholder="Baris 1" oninput="this.value = this.value.toUpperCase()">
+                    <input type="text" id="alamatPengadu2" style="margin-bottom: 8px;" placeholder="Baris 2" oninput="this.value = this.value.toUpperCase()">
+                    <input type="text" id="alamatPengadu3" placeholder="Baris 3" oninput="this.value = this.value.toUpperCase()">
                 </div>
             </div>
 
-            <div class="form-group"><label>Poskod <span>*</span></label><div class="input-wrapper"><input type="text" id="poskodPengadu" style="width: 50%;" placeholder="Contoh: 50000" maxlength="5" onkeyup="cariPoskodAutomatik('poskodPengadu', 'negeriPengadu', 'bandarPengadu')" onblur="semakPoskod(this)"></div></div>
+            <div class="form-group"><label>Poskod <span>*</span></label><div class="input-wrapper"><input type="text" id="poskodPengadu" style="width: 50%;" placeholder="Contoh: 50000" maxlength="5" oninput="this.value = this.value.toUpperCase()" onkeyup="cariPoskodAutomatik('poskodPengadu', 'negeriPengadu', 'bandarPengadu')" onblur="semakPoskod(this)"></div></div>
             <div class="form-group"><label>Negeri <span>*</span></label><div class="input-wrapper"><select id="negeriPengadu"><option value="">-Sila Pilih-</option></select></div></div>
             <div class="form-group"><label>Bandar <span>*</span></label><div class="input-wrapper"><select id="bandarPengadu"><option value="">-Sila Pilih-</option></select></div></div>
                         
@@ -2717,12 +2717,12 @@ Portal rasmi : jtksm.mohr.gov.my
                                     </div>
                                 </div>
 
-                                <div class="form-group"><label id="labelNamaDefendan">Nama Syarikat/ Nama Organisasi <span>*</span></label><div class="input-wrapper"><input type="text" id="namaDefendan" placeholder="Nama penuh"></div></div>
+                                <div class="form-group"><label id="labelNamaDefendan">Nama Syarikat/ Nama Organisasi <span>*</span></label><div class="input-wrapper"><input type="text" id="namaDefendan" placeholder="Nama penuh" oninput="this.value = this.value.toUpperCase()"></div></div>
 
                                 <div id="ruanganPemilikEnterprise" style="display: none;">
                                     <div class="form-group" style="margin-bottom: 20px;">
                                         <label>Nama Pemilik <span>*</span></label>
-                                        <div class="input-wrapper"><input type="text" id="namaPemilikDefendan" placeholder="Nama penuh pemilik perniagaan"></div>
+                                        <div class="input-wrapper"><input type="text" id="namaPemilikDefendan" placeholder="Nama penuh pemilik perniagaan" oninput="this.value = this.value.toUpperCase()"></div>
                                     </div>
                                     <div class="form-group" style="margin-bottom: 20px;">
                                         <label>No. MyKad Pemilik <span>*</span></label>
@@ -2735,13 +2735,13 @@ Portal rasmi : jtksm.mohr.gov.my
                                 <div class="form-group">
                                     <label>Alamat <span>*</span></label>
                                     <div class="input-wrapper">
-                                        <input type="text" id="alamatDefendan1" style="margin-bottom: 8px;" placeholder="Baris 1">
-                                        <input type="text" id="alamatDefendan2" style="margin-bottom: 8px;" placeholder="Baris 2">
-                                        <input type="text" id="alamatDefendan3" placeholder="Baris 3">
+                                        <input type="text" id="alamatDefendan1" style="margin-bottom: 8px;" placeholder="Baris 1" oninput="this.value = this.value.toUpperCase()">
+                                        <input type="text" id="alamatDefendan2" style="margin-bottom: 8px;" placeholder="Baris 2" oninput="this.value = this.value.toUpperCase()">
+                                        <input type="text" id="alamatDefendan3" placeholder="Baris 3" oninput="this.value = this.value.toUpperCase()">
                                     </div>
                                 </div>
 
-                                <div class="form-group"><label>Poskod <span>*</span></label><div class="input-wrapper"><input type="text" id="poskodDefendan" style="width: 50%;" placeholder="Contoh: 50000" maxlength="5" onkeyup="cariPoskodAutomatik('poskodDefendan', 'negeriDefendan', 'bandarDefendan')" onblur="semakPoskod(this)"></div></div>
+                                <div class="form-group"><label>Poskod <span>*</span></label><div class="input-wrapper"><input type="text" id="poskodDefendan" style="width: 50%;" placeholder="Contoh: 50000" maxlength="5" oninput="this.value = this.value.toUpperCase()" onkeyup="cariPoskodAutomatik('poskodDefendan', 'negeriDefendan', 'bandarDefendan')" onblur="semakPoskod(this)"></div></div>
                                 <div class="form-group"><label>Negeri <span>*</span></label><div class="input-wrapper"><select id="negeriDefendan"><option value="">-Sila Pilih-</option></select></div></div>
                                 <div class="form-group"><label>Bandar <span>*</span></label><div class="input-wrapper"><select id="bandarDefendan"><option value="">-Sila Pilih-</option></select></div></div>
 
@@ -3079,7 +3079,12 @@ Portal rasmi : jtksm.mohr.gov.my
             tab1.addEventListener('input', function(e) {
                 const el = e.target;
                 if (el.tagName === 'INPUT' && el.type === 'text') {
-                    const abaikan = ['noPendPengadu', 'noPendDefendan', 'noKes', 'telPengadu', 'hpPengadu', 'telDefendan', 'hpDefendan', 'teksWaktuTidakTetap', 'teksHariTidakTetap', 'kpPemilikDefendan', 'jenisTuntutanLain', 'noMyKadWakil'];
+                    const abaikan = [
+                        'namaPengadu', 'alamatPengadu1', 'alamatPengadu2', 'alamatPengadu3', 'poskodPengadu',
+                        'namaDefendan', 'namaPemilikDefendan', 'alamatDefendan1', 'alamatDefendan2', 'alamatDefendan3', 'poskodDefendan',
+                        'noPendPengadu', 'noPendDefendan', 'noKes', 'telPengadu', 'hpPengadu', 'telDefendan', 'hpDefendan', 
+                        'teksWaktuTidakTetap', 'teksHariTidakTetap', 'kpPemilikDefendan', 'jenisTuntutanLain', 'noMyKadWakil'
+                    ];
                     if (abaikan.includes(el.id) || el.classList.contains('input-elaun-jenis') || el.classList.contains('input-elaun-jumlah')) return;
                     
                     let start = el.selectionStart;
@@ -8328,57 +8333,66 @@ async function cariPoskodAutomatik(idPoskod, idNegeri, idBandar) {
             const poskod = document.getElementById(idPoskod).value;
             const negeriField = document.getElementById(idNegeri);
             const bandarField = document.getElementById(idBandar);
-            const senaraiNegeri = `<option value="">-Sila Pilih Secara Manual-</option><option value="Johor">Johor</option><option value="Kedah">Kedah</option><option value="Kelantan">Kelantan</option><option value="Melaka">Melaka</option><option value="Negeri Sembilan">Negeri Sembilan</option><option value="Pahang">Pahang</option><option value="Perak">Perak</option><option value="Perlis">Perlis</option><option value="Pulau Pinang">Pulau Pinang</option><option value="Sabah">Sabah</option><option value="Sarawak">Sarawak</option><option value="Selangor">Selangor</option><option value="Terengganu">Terengganu</option><option value="W.P Kuala Lumpur">W.P Labuan</option><option value="W.P Putrajaya">W.P Putrajaya</option>`;
+            const senaraiNegeri = `<option value="">-Sila Pilih Secara Manual-</option><option value="JOHOR">JOHOR</option><option value="KEDAH">KEDAH</option><option value="KELANTAN">KELANTAN</option><option value="MELAKA">MELAKA</option><option value="NEGERI SEMBILAN">NEGERI SEMBILAN</option><option value="PAHANG">PAHANG</option><option value="PERAK">PERAK</option><option value="PERLIS">PERLIS</option><option value="PULAU PINANG">PULAU PINANG</option><option value="SABAH">SABAH</option><option value="SARAWAK">SARAWAK</option><option value="SELANGOR">SELANGOR</option><option value="TERENGGANU">TERENGGANU</option><option value="W.P KUALA LUMPUR">W.P KUALA LUMPUR</option><option value="W.P LABUAN">W.P LABUAN</option><option value="W.P PUTRAJAYA">W.P PUTRAJAYA</option>`;
 
             if (poskod.length === 5) {
                 try {
                     // Tunjuk visual loading sementara API dipanggil
-                    if(negeriField.tagName === 'SELECT') { negeriField.innerHTML = `<option value="">Mencari...</option>`; } else { negeriField.value = "MENCARI..."; }
-                    if(bandarField.tagName === 'SELECT') { bandarField.innerHTML = `<option value="">Mencari...</option>`; } else { bandarField.value = "MENCARI..."; }
+                    if(negeriField.tagName === 'SELECT') { negeriField.innerHTML = `<option value="">MENCARI...</option>`; } else { negeriField.value = "MENCARI..."; }
+                    if(bandarField.tagName === 'SELECT') { bandarField.innerHTML = `<option value="">MENCARI...</option>`; } else { bandarField.value = "MENCARI..."; }
                     
                     const response = await fetch(`https://api.zippopotam.us/MY/${poskod}`);
                     
                     if (response.ok) {
                         const data = await response.json();
                         let negeri = data.places[0].state;
-                        const bandar = data.places[0]['place name'];
-                        if(negeri === "Federal Territory of Kuala Lumpur") negeri = "W.P Kuala Lumpur";
-                        if(negeri === "Federal Territory of Putrajaya") negeri = "W.P Putrajaya";
-                        if(negeri === "Federal Territory of Labuan") negeri = "W.P Labuan";
+                        let bandar = data.places[0]['place name'];
+                        if(negeri === "Federal Territory of Kuala Lumpur") negeri = "W.P KUALA LUMPUR";
+                        if(negeri === "Federal Territory of Putrajaya") negeri = "W.P PUTRAJAYA";
+                        if(negeri === "Federal Territory of Labuan") negeri = "W.P LABUAN";
 
-                        // Paparkan data yang berjaya ditarik
+                        negeri = negeri.toUpperCase();
+                        bandar = bandar.toUpperCase();
+
+                        // Paparkan data yang berjaya ditarik dalam HURUF BESAR
                         if(negeriField.tagName === 'SELECT') { 
                             negeriField.innerHTML = `<option value="${negeri}" selected>${negeri}</option>`; 
                         } else { 
-                            negeriField.value = negeri.toUpperCase(); 
+                            negeriField.value = negeri; 
                             negeriField.removeAttribute('readonly'); 
                         }
                         
                         if(bandarField.tagName === 'SELECT') { 
                             bandarField.innerHTML = `<option value="${bandar}" selected>${bandar}</option>`; 
                         } else { 
-                            bandarField.value = bandar.toUpperCase(); 
+                            bandarField.value = bandar; 
                             bandarField.removeAttribute('readonly'); 
                         }
                     } else {
                         // Jika poskod tak dijumpai
                         alert("⚠️ Poskod tidak ditemui dalam sistem (Mungkin poskod baharu).\n\nSila pastikan poskod dimasukkan dengan betul. Jika ia betul, sila taip/pilih nama Bandar dan Negeri anda secara manual.");
                         
-                        // Benarkan mod manual
+                        // Benarkan mod manual (HURUF BESAR)
                         if(negeriField.tagName === 'SELECT') { 
                             negeriField.innerHTML = senaraiNegeri; 
                         } else { 
                             negeriField.value = ""; 
                             negeriField.placeholder = "Sila taip nama negeri"; 
+                            negeriField.setAttribute('oninput', 'this.value = this.value.toUpperCase()');
                             negeriField.removeAttribute('readonly'); 
                         }
                         
                         if(bandarField.tagName === 'SELECT') {
-                            const inputManual = document.createElement('input'); inputManual.type = 'text'; inputManual.id = idBandar; inputManual.placeholder = "Sila taip nama bandar";
+                            const inputManual = document.createElement('input'); 
+                            inputManual.type = 'text'; 
+                            inputManual.id = idBandar; 
+                            inputManual.placeholder = "Sila taip nama bandar";
+                            inputManual.setAttribute('oninput', 'this.value = this.value.toUpperCase()');
                             bandarField.parentNode.replaceChild(inputManual, bandarField);
                         } else { 
                             bandarField.value = ""; 
                             bandarField.placeholder = "Sila taip nama bandar"; 
+                            bandarField.setAttribute('oninput', 'this.value = this.value.toUpperCase()');
                             bandarField.removeAttribute('readonly'); 
                         }
                     }
