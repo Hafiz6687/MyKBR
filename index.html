@@ -4,6 +4,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Pendaftaran Kes Buruh</title>
+        <link rel="icon" type="image/png" href="jata-negara.png">
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
         <style>
@@ -3101,44 +3102,31 @@ Portal rasmi : jtksm.mohr.gov.my
             document.getElementById('kad2').addEventListener('focusin', semakTutupSelesaiHari);
             document.getElementById('kad3_ketua')?.addEventListener('focusin', tutupMaklumatPerkhidmatanDalaman);
             
-            // Panggil fungsi muat turun profil dari awan secara automatik
-            muatkanProfilDariAwan();
-
-// --- KEMASKINI: Tarik data dari Local Storage supaya tak hilang bila refresh ---
-// Fungsi untuk menarik data dari awan Firestore
-    async function muatkanDataAwal() {
-        try {
-            console.log("Sedang memuat turun data dari awan...");
-            const docSnap = await window.getDocs(window.collection(window.db, "data_pengguna"));
-            
-            let dataDijumpai = false;
-            docSnap.forEach((docItem) => {
-                if (docItem.id === "hafiz_abubakar") {
-                    memoriSenaraiKes = docItem.data().senaraiKes || [];
-                    dataDijumpai = true;
-                }
-            });
-
-            if (!dataDijumpai) {
-                // Jika ini kali pertama buka, muatkan data kosong
-                memoriSenaraiKes = [];
-            }
-        } catch (error) {
-            console.error("Gagal menarik data awan. Cuba baca dari backup lokal:", error);
+            async function muatkanDataAwal() {
+            // Baca backup lokal dahulu supaya paparan tidak kosong sementara menunggu awan
             const senaraiLokal = localStorage.getItem('eLC_senaraiKes');
             if (senaraiLokal) {
                 memoriSenaraiKes = JSON.parse(senaraiLokal);
-            } else {
-                memoriSenaraiKes = [];
+                renderSenaraiTugas();
             }
+
+            try {
+                if (!window.db || !window.getDoc) return;
+                console.log("Sedang memuat turun data dari awan...");
+                const docRef = window.doc(window.db, "data_pengguna", "hafiz_abubakar");
+                const docSnap = await window.getDoc(docRef);
+                
+                if (docSnap.exists()) {
+                    memoriSenaraiKes = docSnap.data().senaraiKes || [];
+                    localStorage.setItem('eLC_senaraiKes', JSON.stringify(memoriSenaraiKes));
+                }
+            } catch (error) {
+                console.warn("Gagal menarik data awan (menggunakan data lokal):", error.message);
+            }
+
+            renderSenaraiTugas();
         }
-
-        // Paparkan jadual selepas data berjaya dimuat turun
-        renderSenaraiTugas();
-    }
-
-    // Jalankan fungsi
-    muatkanDataAwal();
+        window.muatkanDataAwal = muatkanDataAwal;
 
         // --- TAMBAHAN BARU: Tetapkan paparan utama ke Senarai Tugasan sebaik sahaja sistem dibuka ---
         tukarView('senarai'); 
@@ -3150,14 +3138,14 @@ Portal rasmi : jtksm.mohr.gov.my
 
 async function muatkanProfilDariAwan() {
     try {
-        const docSnap = await window.getDocs(window.collection(window.db, "data_pengguna"));
-        
         let dataProfil = null;
-        docSnap.forEach((docItem) => {
-            if (docItem.id === "profil_hafiz_abubakar") {
-                dataProfil = docItem.data();
+        if (window.db && window.getDoc) {
+            const docRef = window.doc(window.db, "data_pengguna", "profil_hafiz_abubakar");
+            const docSnap = await window.getDoc(docRef);
+            if (docSnap.exists()) {
+                dataProfil = docSnap.data();
             }
-        });
+        }
 
         // Tetapkan nilai lalai dari local storage jika ada
         let namaDisimpan = localStorage.getItem('eLC_namaProfil');
@@ -18102,9 +18090,8 @@ window.selesaiPemfailanLuarPreview = function() {
 <!-- Muatkan Firebase SDK melalui CDN (Hanya Firestore) -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-  import { getFirestore, collection, getDocs, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+  import { initializeFirestore, collection, getDocs, getDoc, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
-  // 1. Konfigurasi Firebase anda yang sebenar
   const firebaseConfig = {
     apiKey: "AIzaSyBpnwaC7BVbnVsd4TU-89vGdHEShSzS5cU",
     authDomain: "mysystem-77219.firebaseapp.com",
@@ -18114,16 +18101,22 @@ window.selesaiPemfailanLuarPreview = function() {
     appId: "1:48926763177:web:c1a8deabf607e86ffae1b8"
   };
 
-  // 2. Inisialisasi Firebase
   const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+  // Guna long polling untuk elak ralat 400 Bad Request pada rangkaian/pelayan tertentu
+  const db = initializeFirestore(app, {
+    experimentalForceLongPolling: true
+  });
 
-  // Jadikan ia global supaya fungsi asal anda boleh mengaksesnya
   window.db = db;
   window.collection = collection;
   window.getDocs = getDocs;
+  window.getDoc = getDoc;
   window.doc = doc;
   window.setDoc = setDoc;
+
+  // Jalankan muat turun data hanya selepas window.db sah tersedia
+  if (typeof window.muatkanProfilDariAwan === 'function') window.muatkanProfilDariAwan();
+  if (typeof window.muatkanDataAwal === 'function') window.muatkanDataAwal();
 </script>
 </body>
 </html>
