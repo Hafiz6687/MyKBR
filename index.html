@@ -3108,13 +3108,21 @@ Portal rasmi : jtksm.mohr.gov.my
             document.getElementById('kad3_ketua')?.addEventListener('focusin', tutupMaklumatPerkhidmatanDalaman);
             
             async function muatkanDataAwal() {
-            // Baca backup lokal dahulu supaya paparan tidak kosong sementara menunggu awan
+            // 1. Baca backup lokal dahulu supaya paparan terus muncul tanpa lengah
             const senaraiLokal = localStorage.getItem('eLC_senaraiKes');
             if (senaraiLokal) {
-                memoriSenaraiKes = JSON.parse(senaraiLokal);
-                renderSenaraiTugas();
+                try {
+                    const parsedLokal = JSON.parse(senaraiLokal);
+                    if (Array.isArray(parsedLokal) && parsedLokal.length > 0) {
+                        memoriSenaraiKes = parsedLokal;
+                        renderSenaraiTugas();
+                    }
+                } catch (e) {
+                    console.warn("Data lokal rosak:", e);
+                }
             }
 
+            // 2. Tarik data dari awan Firestore jika sambungan sedia
             try {
                 if (!window.db || !window.getDoc) return;
                 console.log("Sedang memuat turun data dari awan...");
@@ -3122,8 +3130,15 @@ Portal rasmi : jtksm.mohr.gov.my
                 const docSnap = await window.getDoc(docRef);
                 
                 if (docSnap.exists()) {
-                    memoriSenaraiKes = docSnap.data().senaraiKes || [];
-                    localStorage.setItem('eLC_senaraiKes', JSON.stringify(memoriSenaraiKes));
+                    const dataAwan = docSnap.data().senaraiKes || [];
+                    // Hanya ganti jika awan mempunyai data (elak array kosong menimpa rekod lokal)
+                    if (dataAwan.length > 0) {
+                        memoriSenaraiKes = dataAwan;
+                        localStorage.setItem('eLC_senaraiKes', JSON.stringify(memoriSenaraiKes));
+                    } else if (memoriSenaraiKes.length > 0) {
+                        // Jika lokal ada data tetapi awan kosong, segerakkan lokal ke awan
+                        simpanSenaraiKeLokal();
+                    }
                 }
             } catch (error) {
                 console.warn("Gagal menarik data awan (menggunakan data lokal):", error.message);
@@ -3133,8 +3148,12 @@ Portal rasmi : jtksm.mohr.gov.my
         }
         window.muatkanDataAwal = muatkanDataAwal;
 
+        // Jalankan serta-merta semasa halaman dimuatkan
+        muatkanDataAwal();
+        if (typeof muatkanProfilDariAwan === 'function') muatkanProfilDariAwan();
+
         // --- TAMBAHAN BARU: Tetapkan paparan utama ke Senarai Tugasan sebaik sahaja sistem dibuka ---
-        tukarView('senarai'); 
+        tukarView('senarai');
 
     }); // <--- INI ADALAH PENUTUP DOMContentLoaded
 // =========================================================================
@@ -3203,7 +3222,7 @@ async function muatkanProfilDariAwan() {
         console.error("Gagal memuat turun profil dari awan:", error);
     }
 }
-
+window.muatkanProfilDariAwan = muatkanProfilDariAwan;
 async function simpanProfilKeAwan() {
     try {
         const docRef = window.doc(window.db, "data_pengguna", "profil_hafiz_abubakar");
@@ -3220,21 +3239,19 @@ async function simpanProfilKeAwan() {
 }
 // --- FUNGSI BARU: Simpan senarai kes ke dalam memori browser (Local Storage) ---
 async function simpanSenaraiKeLokal() {
+    // Sentiasa simpan salinan ke localStorage terlebih dahulu supaya tidak hilang
+    localStorage.setItem('eLC_senaraiKes', JSON.stringify(memoriSenaraiKes));
+
     try {
-        // Simpan keseluruhan array memoriSenaraiKes ke Firestore
+        if (!window.db || !window.doc || !window.setDoc) return;
         const docRef = window.doc(window.db, "data_pengguna", "hafiz_abubakar");
         await window.setDoc(docRef, {
             senaraiKes: memoriSenaraiKes,
             kemaskiniTerakhir: new Date().toISOString()
         });
-        
         console.log("Berjaya! Data kes disimpan ke awan (Firestore).");
-        // Simpan juga salinan ke localStorage sebagai backup jika tiada internet
-        localStorage.setItem('eLC_senaraiKes', JSON.stringify(memoriSenaraiKes));
     } catch (e) {
         console.error("Ralat menyimpan data ke Firestore:", e);
-        // Fallback: Guna memori browser jika gagal
-        localStorage.setItem('eLC_senaraiKes', JSON.stringify(memoriSenaraiKes));
     }
 }
 
