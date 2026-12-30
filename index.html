@@ -2172,8 +2172,8 @@ Portal rasmi : jtksm.mohr.gov.my
 </style>
 
 <!-- MODAL POP-UP KHAS UNTUK SAMAN (MEMO LUAR KAWASAN) -->
-<div class="modal-overlay" id="modalSamanMemo">
-    <div class="modal-box" style="max-width: 900px; padding: 25px 30px;">
+<div class="modal-overlay" id="modalSamanMemo" style="padding: 15px; box-sizing: border-box;">
+    <div class="modal-box" style="max-width: 900px; width: 100%; box-sizing: border-box; padding: 24px;">
         <div class="modal-title">Jana Saman (Memo Luar Kawasan)</div>
 
         <!-- CHECKBOX PENERIMA NOTIS TAMBAHAN -->
@@ -8330,16 +8330,23 @@ function tukarPeranan() {
         }
 
 async function cariPoskodAutomatik(idPoskod, idNegeri, idBandar) {
-            const poskod = document.getElementById(idPoskod).value;
+            const elPoskod = document.getElementById(idPoskod);
+            if (!elPoskod) return;
+
+            // Buang sebarang ruang kosong atau huruf supaya hanya 5 digit nombor sah dihantar
+            const poskod = elPoskod.value.replace(/\D/g, '');
+            elPoskod.value = poskod;
+
             const negeriField = document.getElementById(idNegeri);
             const bandarField = document.getElementById(idBandar);
+            if (!negeriField || !bandarField) return;
+
             const senaraiNegeri = `<option value="">-Sila Pilih Secara Manual-</option><option value="JOHOR">JOHOR</option><option value="KEDAH">KEDAH</option><option value="KELANTAN">KELANTAN</option><option value="MELAKA">MELAKA</option><option value="NEGERI SEMBILAN">NEGERI SEMBILAN</option><option value="PAHANG">PAHANG</option><option value="PERAK">PERAK</option><option value="PERLIS">PERLIS</option><option value="PULAU PINANG">PULAU PINANG</option><option value="SABAH">SABAH</option><option value="SARAWAK">SARAWAK</option><option value="SELANGOR">SELANGOR</option><option value="TERENGGANU">TERENGGANU</option><option value="W.P KUALA LUMPUR">W.P KUALA LUMPUR</option><option value="W.P LABUAN">W.P LABUAN</option><option value="W.P PUTRAJAYA">W.P PUTRAJAYA</option>`;
 
             if (poskod.length === 5) {
                 try {
-                    // Tunjuk visual loading sementara API dipanggil
-                    if(negeriField.tagName === 'SELECT') { negeriField.innerHTML = `<option value="">MENCARI...</option>`; } else { negeriField.value = "MENCARI..."; }
-                    if(bandarField.tagName === 'SELECT') { bandarField.innerHTML = `<option value="">MENCARI...</option>`; } else { bandarField.value = "MENCARI..."; }
+                    if (negeriField.tagName === 'SELECT') { negeriField.innerHTML = `<option value="">Mencari...</option>`; } else { negeriField.value = "MENCARI..."; }
+                    if (bandarField.tagName === 'SELECT') { bandarField.innerHTML = `<option value="">Mencari...</option>`; } else { bandarField.value = "MENCARI..."; }
                     
                     const response = await fetch(`https://api.zippopotam.us/MY/${poskod}`);
                     
@@ -8347,33 +8354,30 @@ async function cariPoskodAutomatik(idPoskod, idNegeri, idBandar) {
                         const data = await response.json();
                         let negeri = data.places[0].state;
                         let bandar = data.places[0]['place name'];
-                        if(negeri === "Federal Territory of Kuala Lumpur") negeri = "W.P KUALA LUMPUR";
-                        if(negeri === "Federal Territory of Putrajaya") negeri = "W.P PUTRAJAYA";
-                        if(negeri === "Federal Territory of Labuan") negeri = "W.P LABUAN";
+                        if (negeri === "Federal Territory of Kuala Lumpur") negeri = "W.P KUALA LUMPUR";
+                        if (negeri === "Federal Territory of Putrajaya") negeri = "W.P PUTRAJAYA";
+                        if (negeri === "Federal Territory of Labuan") negeri = "W.P LABUAN";
 
                         negeri = negeri.toUpperCase();
                         bandar = bandar.toUpperCase();
 
-                        // Paparkan data yang berjaya ditarik dalam HURUF BESAR
-                        if(negeriField.tagName === 'SELECT') { 
+                        if (negeriField.tagName === 'SELECT') { 
                             negeriField.innerHTML = `<option value="${negeri}" selected>${negeri}</option>`; 
                         } else { 
                             negeriField.value = negeri; 
                             negeriField.removeAttribute('readonly'); 
                         }
                         
-                        if(bandarField.tagName === 'SELECT') { 
+                        if (bandarField.tagName === 'SELECT') { 
                             bandarField.innerHTML = `<option value="${bandar}" selected>${bandar}</option>`; 
                         } else { 
                             bandarField.value = bandar; 
                             bandarField.removeAttribute('readonly'); 
                         }
                     } else {
-                        // Jika poskod tak dijumpai
                         alert("⚠️ Poskod tidak ditemui dalam sistem (Mungkin poskod baharu).\n\nSila pastikan poskod dimasukkan dengan betul. Jika ia betul, sila taip/pilih nama Bandar dan Negeri anda secara manual.");
                         
-                        // Benarkan mod manual (HURUF BESAR)
-                        if(negeriField.tagName === 'SELECT') { 
+                        if (negeriField.tagName === 'SELECT') { 
                             negeriField.innerHTML = senaraiNegeri; 
                         } else { 
                             negeriField.value = ""; 
@@ -8382,7 +8386,7 @@ async function cariPoskodAutomatik(idPoskod, idNegeri, idBandar) {
                             negeriField.removeAttribute('readonly'); 
                         }
                         
-                        if(bandarField.tagName === 'SELECT') {
+                        if (bandarField.tagName === 'SELECT' && bandarField.parentNode) {
                             const inputManual = document.createElement('input'); 
                             inputManual.type = 'text'; 
                             inputManual.id = idBandar; 
@@ -8397,19 +8401,27 @@ async function cariPoskodAutomatik(idPoskod, idNegeri, idBandar) {
                         }
                     }
                 } catch (error) { 
-                    alert("Gangguan capaian internet. Sila masukkan secara manual."); 
-                    if(negeriField.tagName === 'SELECT') { negeriField.innerHTML = senaraiNegeri; } else { negeriField.value = ""; negeriField.placeholder = "Sila taip nama negeri"; negeriField.removeAttribute('readonly'); }
-                    if(bandarField.tagName === 'SELECT') {
-                        const inputManual = document.createElement('input'); inputManual.type = 'text'; inputManual.id = idBandar; inputManual.placeholder = "Sila taip nama bandar";
+                    console.warn("Ralat capaian poskod:", error);
+                    if (negeriField.tagName === 'SELECT') { negeriField.innerHTML = senaraiNegeri; } else { negeriField.value = ""; negeriField.placeholder = "Sila taip nama negeri"; negeriField.removeAttribute('readonly'); }
+                    if (bandarField.tagName === 'SELECT' && bandarField.parentNode) {
+                        const inputManual = document.createElement('input'); 
+                        inputManual.type = 'text'; 
+                        inputManual.id = idBandar; 
+                        inputManual.placeholder = "Sila taip nama bandar";
+                        inputManual.setAttribute('oninput', 'this.value = this.value.toUpperCase()');
                         bandarField.parentNode.replaceChild(inputManual, bandarField);
-                    } else { bandarField.value = ""; bandarField.placeholder = "Sila taip nama bandar"; bandarField.removeAttribute('readonly'); }
+                    } else { 
+                        bandarField.value = ""; 
+                        bandarField.placeholder = "Sila taip nama bandar"; 
+                        bandarField.removeAttribute('readonly'); 
+                    }
                 }
-            } 
-            else if (poskod.length < 5) {
-                // Kembalikan ke placeholder asal jika poskod dipadam/kurang 5
-                if(negeriField.tagName === 'SELECT') { negeriField.innerHTML = `<option value="">-Sila Pilih-</option>`; } else { negeriField.value = ""; negeriField.placeholder = "Lengkapkan Poskod"; negeriField.setAttribute('readonly', true); }
-                if(bandarField.tagName === 'SELECT') { bandarField.innerHTML = `<option value="">-Sila Pilih-</option>`; } else { bandarField.value = ""; bandarField.placeholder = "Lengkapkan Poskod"; bandarField.setAttribute('readonly', true); }
+            } else {
+                if (negeriField.tagName === 'SELECT') { negeriField.innerHTML = `<option value="">-Sila Pilih-</option>`; } else { negeriField.value = ""; negeriField.placeholder = "Lengkapkan Poskod"; negeriField.setAttribute('readonly', true); }
+                if (bandarField.tagName === 'SELECT') { bandarField.innerHTML = `<option value="">-Sila Pilih-</option>`; } else { bandarField.value = ""; bandarField.placeholder = "Lengkapkan Poskod"; bandarField.setAttribute('readonly', true); }
             }
+
+            if (typeof semakButangSamanMemo === 'function') semakButangSamanMemo();
         }
 
         function toggleAduan() {
@@ -11352,6 +11364,42 @@ function janaSamanADariModal() {
 // =========================================================================
 // FUNGSI KAWALAN POP-UP SAMAN (MEMO LUAR KAWASAN)
 // =========================================================================
+function isiAlamatAsalDefendanMemo() {
+    const kes = memoriSenaraiKes[indexKesSemasa];
+    if (!kes) return;
+
+    let namaD = "", a1 = "", a2 = "", a3 = "", pos = "", bdr = "", ngr = "";
+    if (kes.dataBorang && kes.dataBorang.inputs) {
+        const inputs = kes.dataBorang.inputs;
+        const isMajikan = inputs['majikan'] === true || inputs['majikan'] === "true";
+        if (isMajikan) {
+            namaD = inputs['namaPengadu'] || '';
+            a1 = inputs['alamatPengadu1'] || ''; a2 = inputs['alamatPengadu2'] || ''; a3 = inputs['alamatPengadu3'] || '';
+            pos = inputs['poskodPengadu'] || ''; bdr = inputs['bandarPengadu'] || ''; ngr = inputs['negeriPengadu'] || '';
+        } else {
+            namaD = inputs['namaDefendan'] || '';
+            a1 = inputs['alamatDefendan1'] || ''; a2 = inputs['alamatDefendan2'] || ''; a3 = inputs['alamatDefendan3'] || '';
+            pos = inputs['poskodDefendan'] || ''; bdr = inputs['bandarDefendan'] || ''; ngr = inputs['negeriDefendan'] || '';
+        }
+    } else {
+        namaD = kes.namaDefendan.replace(/<br>.*$/g, '');
+    }
+
+    document.getElementById('mk_nama_defendan_memo').value = namaD.toUpperCase();
+    document.getElementById('mk_alamat1_def_memo').value = a1.toUpperCase();
+    document.getElementById('mk_alamat2_def_memo').value = a2.toUpperCase();
+    document.getElementById('mk_alamat3_def_memo').value = a3.toUpperCase();
+    document.getElementById('mk_poskod_def_memo').value = pos;
+
+    const bdrField = document.getElementById('mk_bandar_def_memo');
+    bdrField.value = bdr.toUpperCase();
+    if (bdr) bdrField.removeAttribute('readonly'); else bdrField.setAttribute('readonly', true);
+
+    const ngrField = document.getElementById('mk_negeri_def_memo');
+    ngrField.value = ngr.toUpperCase();
+    if (ngr) ngrField.removeAttribute('readonly'); else ngrField.setAttribute('readonly', true);
+}
+
 function bukaModalSamanMemo() {
     const kes = memoriSenaraiKes[indexKesSemasa];
     if (!kes) return;
@@ -11359,8 +11407,10 @@ function bukaModalSamanMemo() {
     // Reset check box penerima
     document.querySelectorAll('input[name="smm_penerima"]').forEach(cb => cb.checked = false);
     
+    // Sentiasa pra-isi nama & alamat berdaftar Defendan secara lalai
+    isiAlamatAsalDefendanMemo();
+
     if (window.tempDataSamanMemo) {
-        // PEMULIHAN DATA PEJABAT MEMO
         if (window.tempDataSamanMemo.pejabatMemo) document.getElementById('mk_pejabat_memo').value = window.tempDataSamanMemo.pejabatMemo;
         if (window.tempDataSamanMemo.tarikhSaman) document.getElementById('mk_tarikh_saman_memo').value = window.tempDataSamanMemo.tarikhSaman;
         if (window.tempDataSamanMemo.a1Memo) document.getElementById('mk_alamat1_memo').value = window.tempDataSamanMemo.a1Memo;
@@ -11376,49 +11426,46 @@ function bukaModalSamanMemo() {
             document.getElementById('mk_negeri_memo').readOnly = false;
         }
 
-        // PEMULIHAN DATA SEBUTAN (BORANG A)
         if (window.tempDataSamanMemo.tarikhHadir) document.getElementById('mk_tarikh_hadir_memo').value = window.tempDataSamanMemo.tarikhHadir;
         if (window.tempDataSamanMemo.masaHadir) document.getElementById('mk_masa_hadir_memo').value = window.tempDataSamanMemo.masaHadir;
 
         if (window.tempDataSamanMemo.isHadirBerbeza) {
             document.getElementById('tempatHadirBerbeza_memo').checked = true;
-            document.getElementById('mk_tempat_hadir_nama').value = window.tempDataSamanMemo.tempatHadirNama;
-            document.getElementById('mk_tempat_hadir_a1').value = window.tempDataSamanMemo.tempatHadirA1;
-            document.getElementById('mk_tempat_hadir_a2').value = window.tempDataSamanMemo.tempatHadirA2;
-            document.getElementById('mk_tempat_hadir_a3').value = window.tempDataSamanMemo.tempatHadirA3;
-            document.getElementById('mk_tempat_hadir_pos').value = window.tempDataSamanMemo.tempatHadirPos;
-            document.getElementById('mk_tempat_hadir_bdr').value = window.tempDataSamanMemo.tempatHadirBdr;
-            document.getElementById('mk_tempat_hadir_ngr').value = window.tempDataSamanMemo.tempatHadirNgr;
+            document.getElementById('mk_tempat_hadir_nama').value = window.tempDataSamanMemo.tempatHadirNama || '';
+            document.getElementById('mk_tempat_hadir_a1').value = window.tempDataSamanMemo.tempatHadirA1 || '';
+            document.getElementById('mk_tempat_hadir_a2').value = window.tempDataSamanMemo.tempatHadirA2 || '';
+            document.getElementById('mk_tempat_hadir_a3').value = window.tempDataSamanMemo.tempatHadirA3 || '';
+            document.getElementById('mk_tempat_hadir_pos').value = window.tempDataSamanMemo.tempatHadirPos || '';
+            document.getElementById('mk_tempat_hadir_bdr').value = window.tempDataSamanMemo.tempatHadirBdr || '';
+            document.getElementById('mk_tempat_hadir_ngr').value = window.tempDataSamanMemo.tempatHadirNgr || '';
         } else {
             document.getElementById('tempatHadirBerbeza_memo').checked = false;
         }
 
-        // PEMULIHAN DATA SERAHAN TERKINI
         if (window.tempDataSamanMemo.isSerahanBerbeza) {
             document.getElementById('alamatSerahanBerbeza_memo').checked = true;
-            document.getElementById('mk_nama_defendan_memo').value = window.tempDataSamanMemo.namaDef;
-            document.getElementById('mk_alamat1_def_memo').value = window.tempDataSamanMemo.a1Def;
-            document.getElementById('mk_alamat2_def_memo').value = window.tempDataSamanMemo.a2Def;
-            document.getElementById('mk_alamat3_def_memo').value = window.tempDataSamanMemo.a3Def;
-            document.getElementById('mk_poskod_def_memo').value = window.tempDataSamanMemo.posDef;
-            document.getElementById('mk_bandar_def_memo').value = window.tempDataSamanMemo.bdrDef;
-            document.getElementById('mk_negeri_def_memo').value = window.tempDataSamanMemo.ngrDef;
+            if (window.tempDataSamanMemo.namaDef) document.getElementById('mk_nama_defendan_memo').value = window.tempDataSamanMemo.namaDef;
+            if (window.tempDataSamanMemo.a1Def) document.getElementById('mk_alamat1_def_memo').value = window.tempDataSamanMemo.a1Def;
+            if (window.tempDataSamanMemo.a2Def) document.getElementById('mk_alamat2_def_memo').value = window.tempDataSamanMemo.a2Def;
+            if (window.tempDataSamanMemo.a3Def) document.getElementById('mk_alamat3_def_memo').value = window.tempDataSamanMemo.a3Def;
+            if (window.tempDataSamanMemo.posDef) document.getElementById('mk_poskod_def_memo').value = window.tempDataSamanMemo.posDef;
+            if (window.tempDataSamanMemo.bdrDef) document.getElementById('mk_bandar_def_memo').value = window.tempDataSamanMemo.bdrDef;
+            if (window.tempDataSamanMemo.ngrDef) document.getElementById('mk_negeri_def_memo').value = window.tempDataSamanMemo.ngrDef;
         } else {
             document.getElementById('alamatSerahanBerbeza_memo').checked = false;
         }
 
-        // PEMULIHAN PENERIMA NOTIS
         if (window.tempDataSamanMemo.senaraiPenerima) {
             window.tempDataSamanMemo.senaraiPenerima.forEach(val => {
                 let cb = document.querySelector(`input[name="smm_penerima"][value="${val}"]`);
-                if(cb) cb.checked = true;
+                if (cb) cb.checked = true;
             });
         }
     }
     
     toggleTempatHadirMemo();
     toggleAlamatSerahanMemo();
-    if(typeof semakButangSamanMemo === 'function') semakButangSamanMemo();
+    if (typeof semakButangSamanMemo === 'function') semakButangSamanMemo();
     document.getElementById('modalSamanMemo').style.display = 'flex';
 }
        
@@ -11431,42 +11478,51 @@ function toggleAlamatSerahanMemo() {
         ruanganSerahan.style.display = 'block';
     } else {
         ruanganSerahan.style.display = 'none';
-        
-        // Reset input fields secara "silent" bila kotak ditutup
-        if(document.getElementById('mk_nama_defendan_memo')) document.getElementById('mk_nama_defendan_memo').value = '';
-        if(document.getElementById('mk_poskod_def_memo')) document.getElementById('mk_poskod_def_memo').value = '';
-        if(document.getElementById('mk_alamat1_def_memo')) document.getElementById('mk_alamat1_def_memo').value = '';
-        
-        if(document.getElementById('mk_bandar_def_memo')) {
-            document.getElementById('mk_bandar_def_memo').value = '';
-            document.getElementById('mk_bandar_def_memo').placeholder = 'Lengkapkan Poskod';
-        }
-        if(document.getElementById('mk_alamat2_def_memo')) document.getElementById('mk_alamat2_def_memo').value = '';
-        if(document.getElementById('mk_negeri_def_memo')) {
-            document.getElementById('mk_negeri_def_memo').value = '';
-            document.getElementById('mk_negeri_def_memo').placeholder = 'Lengkapkan Poskod';
-        }
-        if(document.getElementById('mk_alamat3_def_memo')) document.getElementById('mk_alamat3_def_memo').value = '';
+        // Kembalikan kepada alamat berdaftar Defendan supaya nilai tidak kosong
+        isiAlamatAsalDefendanMemo();
     }
     
-    // Check validasi format button jika fungsi semakButangSamanMemo wujud
     if (typeof semakButangSamanMemo === 'function') semakButangSamanMemo();
 }
+
 function janaSamanMemoDariModal() {
-    // 1. Simpan senarai penerima notis ke dalam object global "tempDataSamanMemo"
     const penerimaNode = document.querySelectorAll('input[name="smm_penerima"]:checked');
     let senaraiPenerima = Array.from(penerimaNode).map(cb => cb.value);
     
-    window.tempDataSamanMemo = { senaraiPenerima: senaraiPenerima };
+    window.tempDataSamanMemo = {
+        pejabatMemo: document.getElementById('mk_pejabat_memo').value,
+        tarikhSaman: document.getElementById('mk_tarikh_saman_memo').value,
+        a1Memo: document.getElementById('mk_alamat1_memo').value,
+        a2Memo: document.getElementById('mk_alamat2_memo').value,
+        a3Memo: document.getElementById('mk_alamat3_memo').value,
+        posMemo: document.getElementById('mk_poskod_memo').value,
+        bdrMemo: document.getElementById('mk_bandar_memo').value,
+        ngrMemo: document.getElementById('mk_negeri_memo').value,
+        tarikhHadir: document.getElementById('mk_tarikh_hadir_memo').value,
+        masaHadir: document.getElementById('mk_masa_hadir_memo').value,
+        isHadirBerbeza: document.getElementById('tempatHadirBerbeza_memo').checked,
+        tempatHadirNama: document.getElementById('mk_tempat_hadir_nama').value,
+        tempatHadirA1: document.getElementById('mk_tempat_hadir_a1').value,
+        tempatHadirA2: document.getElementById('mk_tempat_hadir_a2').value,
+        tempatHadirA3: document.getElementById('mk_tempat_hadir_a3').value,
+        tempatHadirPos: document.getElementById('mk_tempat_hadir_pos').value,
+        tempatHadirBdr: document.getElementById('mk_tempat_hadir_bdr').value,
+        tempatHadirNgr: document.getElementById('mk_tempat_hadir_ngr').value,
+        isSerahanBerbeza: document.getElementById('alamatSerahanBerbeza_memo').checked,
+        namaDef: document.getElementById('mk_nama_defendan_memo').value,
+        a1Def: document.getElementById('mk_alamat1_def_memo').value,
+        a2Def: document.getElementById('mk_alamat2_def_memo').value,
+        a3Def: document.getElementById('mk_alamat3_def_memo').value,
+        posDef: document.getElementById('mk_poskod_def_memo').value,
+        bdrDef: document.getElementById('mk_bandar_def_memo').value,
+        ngrDef: document.getElementById('mk_negeri_def_memo').value,
+        senaraiPenerima: senaraiPenerima
+    };
 
-    // 2. Tutup Pop-Up
     document.getElementById('modalSamanMemo').style.display = 'none';
 
-    // 3. Panggil sistem asal tanpa sebarang gangguan 
     if (typeof tindakanSamanMemo === 'function') {
         tindakanSamanMemo();
-    } else {
-        console.error("Fungsi tindakanSamanMemo() tidak dijumpai dalam skrip.");
     }
 }
 // =========================================================================
