@@ -4,6 +4,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Pendaftaran Kes Buruh</title>
+        <link rel="icon" type="image/png" href="jata-negara.png">
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
         <style>
@@ -3101,44 +3102,31 @@ Portal rasmi : jtksm.mohr.gov.my
             document.getElementById('kad2').addEventListener('focusin', semakTutupSelesaiHari);
             document.getElementById('kad3_ketua')?.addEventListener('focusin', tutupMaklumatPerkhidmatanDalaman);
             
-            // Panggil fungsi muat turun profil dari awan secara automatik
-            muatkanProfilDariAwan();
-
-// --- KEMASKINI: Tarik data dari Local Storage supaya tak hilang bila refresh ---
-// Fungsi untuk menarik data dari awan Firestore
-    async function muatkanDataAwal() {
-        try {
-            console.log("Sedang memuat turun data dari awan...");
-            const docSnap = await window.getDocs(window.collection(window.db, "data_pengguna"));
-            
-            let dataDijumpai = false;
-            docSnap.forEach((docItem) => {
-                if (docItem.id === "hafiz_abubakar") {
-                    memoriSenaraiKes = docItem.data().senaraiKes || [];
-                    dataDijumpai = true;
-                }
-            });
-
-            if (!dataDijumpai) {
-                // Jika ini kali pertama buka, muatkan data kosong
-                memoriSenaraiKes = [];
-            }
-        } catch (error) {
-            console.error("Gagal menarik data awan. Cuba baca dari backup lokal:", error);
+            async function muatkanDataAwal() {
+            // Baca backup lokal dahulu supaya paparan tidak kosong sementara menunggu awan
             const senaraiLokal = localStorage.getItem('eLC_senaraiKes');
             if (senaraiLokal) {
                 memoriSenaraiKes = JSON.parse(senaraiLokal);
-            } else {
-                memoriSenaraiKes = [];
+                renderSenaraiTugas();
             }
+
+            try {
+                if (!window.db || !window.getDoc) return;
+                console.log("Sedang memuat turun data dari awan...");
+                const docRef = window.doc(window.db, "data_pengguna", "hafiz_abubakar");
+                const docSnap = await window.getDoc(docRef);
+                
+                if (docSnap.exists()) {
+                    memoriSenaraiKes = docSnap.data().senaraiKes || [];
+                    localStorage.setItem('eLC_senaraiKes', JSON.stringify(memoriSenaraiKes));
+                }
+            } catch (error) {
+                console.warn("Gagal menarik data awan (menggunakan data lokal):", error.message);
+            }
+
+            renderSenaraiTugas();
         }
-
-        // Paparkan jadual selepas data berjaya dimuat turun
-        renderSenaraiTugas();
-    }
-
-    // Jalankan fungsi
-    muatkanDataAwal();
+        window.muatkanDataAwal = muatkanDataAwal;
 
         // --- TAMBAHAN BARU: Tetapkan paparan utama ke Senarai Tugasan sebaik sahaja sistem dibuka ---
         tukarView('senarai'); 
@@ -3150,14 +3138,14 @@ Portal rasmi : jtksm.mohr.gov.my
 
 async function muatkanProfilDariAwan() {
     try {
-        const docSnap = await window.getDocs(window.collection(window.db, "data_pengguna"));
-        
         let dataProfil = null;
-        docSnap.forEach((docItem) => {
-            if (docItem.id === "profil_hafiz_abubakar") {
-                dataProfil = docItem.data();
+        if (window.db && window.getDoc) {
+            const docRef = window.doc(window.db, "data_pengguna", "profil_hafiz_abubakar");
+            const docSnap = await window.getDoc(docRef);
+            if (docSnap.exists()) {
+                dataProfil = docSnap.data();
             }
-        });
+        }
 
         // Tetapkan nilai lalai dari local storage jika ada
         let namaDisimpan = localStorage.getItem('eLC_namaProfil');
@@ -15244,7 +15232,7 @@ function bukaPreviewMou(dataSimpanan = null) {
         if (isAutoGroup && jenisAnsuran === 'Individu') {
             
             // =========================================================================
-            //  MOD INDIVIDU ANSURAN - KEMBALI KEPADA KODING ASAL YANG KEMAS (TIADA NESTED)
+            //  MOD INDIVIDU ANSURAN - DENGAN BARIS JUMLAH KESELURUHAN SETIAP INDIVIDU
             // =========================================================================
             let rowsLampiran = ""; let totalSemua = 0; let bil = 1;
             for (let pId in dataPengadu) {
@@ -15254,7 +15242,9 @@ function bukaPreviewMou(dataSimpanan = null) {
                     let kpCetak = d.kp ? `<br><span style="font-size: 0.9em; color: #475569;">No. Kad Pengenalan: ${d.kp}</span>` : '';
                     let unikTuntutan = [...new Set(d.tuntutanList)].join('<br>');
                     let ansuranKhusus = ansuranIndividuMap[pId] || [];
-                    let personRowspan = ansuranKhusus.length > 0 ? ansuranKhusus.length : 1;
+                    
+                    // Tambah +1 pada rowspan jika ada ansuran untuk memuatkan baris Jumlah Keseluruhan individu
+                    let personRowspan = ansuranKhusus.length > 0 ? ansuranKhusus.length + 1 : 1;
                     
                     let butiranHtml = `<strong style="color: var(--primary-blue); font-size: 1.05em; text-transform: uppercase;">${d.nama}</strong>${kpCetak}<div style="margin-top: 8px;">${unikTuntutan}</div>`;
 
@@ -15263,26 +15253,32 @@ function bukaPreviewMou(dataSimpanan = null) {
                     if (ansuranKhusus.length === 0) {
                         rowsLampiran += `<tr><td style="border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 6px; text-align: center; vertical-align: top;">${bil++}</td><td style="border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 6px; vertical-align: top; line-height: 1.3;">${butiranHtml}</td><td style="border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 6px; text-align: center;">-</td><td style="border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 6px; text-align: right;">-</td></tr>`;
                     } else {
+                        let totalIndividuAnsuran = 0;
                         ansuranKhusus.forEach((ans, ansIdx) => {
                             let tarikhCetak = "..................";
                             if (ans.tarikh) { let t = new Date(ans.tarikh); if (!isNaN(t.getTime())) tarikhCetak = `${t.getDate()} ${bulanMY[t.getMonth()]} ${t.getFullYear()}`; }
-                            let amaunCetak = parseFloat(ans.amaun.replace(/,/g, '')).toLocaleString('en-MY', {minimumFractionDigits: 2});
+                            let nilaiNum = parseFloat(String(ans.amaun).replace(/,/g, '')) || 0;
+                            totalIndividuAnsuran += nilaiNum;
+                            let amaunCetak = nilaiNum.toLocaleString('en-MY', {minimumFractionDigits: 2});
                             
                             if (ansIdx === 0) {
-                                let btmBorder = ansuranKhusus.length === 1 ? "1px solid #000" : "1px dashed #cbd5e1";
+                                let btmBorder = ansIdx === ansuranKhusus.length - 1 ? "1px solid #000" : "1px dashed #cbd5e1";
                                 rowsLampiran += `<tr><td rowspan="${personRowspan}" style="border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 6px; text-align: center; vertical-align: top;">${bil++}</td><td rowspan="${personRowspan}" style="border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 6px; vertical-align: top; line-height: 1.3;">${butiranHtml}</td><td style="border-top: 1px solid #000; border-bottom: ${btmBorder}; padding: 6px; text-align: center; vertical-align: top;">${tarikhCetak}</td><td style="border-top: 1px solid #000; border-bottom: ${btmBorder}; padding: 6px; text-align: right; vertical-align: top;">RM ${amaunCetak}</td></tr>`;
                             } else {
                                 let btmBorder = ansIdx === ansuranKhusus.length - 1 ? "1px solid #000" : "1px dashed #cbd5e1";
                                 rowsLampiran += `<tr><td style="border-bottom: ${btmBorder}; padding: 6px; text-align: center; vertical-align: top;">${tarikhCetak}</td><td style="border-bottom: ${btmBorder}; padding: 6px; text-align: right; vertical-align: top;">RM ${amaunCetak}</td></tr>`;
                             }
                         });
+
+                        // BARIS JUMLAH KESELURUHAN UNTUK SETIAP INDIVIDU
+                        let totalIndividuCetak = totalIndividuAnsuran.toLocaleString('en-MY', {minimumFractionDigits: 2});
+                        rowsLampiran += `<tr><td style="border-bottom: 1px solid #000; padding: 6px; text-align: center; font-weight: bold; background-color: #f8fafc;">Jumlah Keseluruhan</td><td style="border-bottom: 1px solid #000; padding: 6px; text-align: right; font-weight: bold; background-color: #f8fafc;">RM ${totalIndividuCetak}</td></tr>`;
                     }
                     rowsLampiran += `</tbody>`;
                 }
             }
             // TOTAL KESELURUHAN YANG TEPAT & KEMAS
             htmlLampiranA = `<div class="kertas-notis" id="kertasLampiranA" style="padding: 1.5cm 2.5cm !important; page-break-before: always;"><div class="notis-body-wrapper" style="font-family: Arial, sans-serif; font-size: 10pt; line-height: 1.25; padding: 0 !important;"><div style="text-align: right; font-weight: bold; font-size: 10pt; font-family: Arial, sans-serif; margin-bottom: 30px; text-decoration: underline;">Lampiran A</div><table class="mou-print-table" style="width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 10pt; line-height: 1.3; margin-top: 15px; color: #000;">${headerJadualA_Ansuran}${rowsLampiran}<tbody><tr><td colspan="3" style="border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 8px; padding-right: 15px; text-align: right; font-weight: bold; background-color: #f8fafc;">JUMLAH KESELURUHAN</td><td style="border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 8px; text-align: right; font-weight: bold; background-color: #f8fafc; font-size: 1.05em;">RM ${totalSemua.toLocaleString('en-MY', { minimumFractionDigits: 2 })}</td></tr></tbody></table></div></div>`;
-        
         } else {
             let rowsLampiran = ""; 
             let totalAns = 0; 
@@ -18094,9 +18090,8 @@ window.selesaiPemfailanLuarPreview = function() {
 <!-- Muatkan Firebase SDK melalui CDN (Hanya Firestore) -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-  import { getFirestore, collection, getDocs, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+  import { initializeFirestore, collection, getDocs, getDoc, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
-  // 1. Konfigurasi Firebase anda yang sebenar
   const firebaseConfig = {
     apiKey: "AIzaSyBpnwaC7BVbnVsd4TU-89vGdHEShSzS5cU",
     authDomain: "mysystem-77219.firebaseapp.com",
@@ -18106,16 +18101,22 @@ window.selesaiPemfailanLuarPreview = function() {
     appId: "1:48926763177:web:c1a8deabf607e86ffae1b8"
   };
 
-  // 2. Inisialisasi Firebase
   const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+  // Guna long polling untuk elak ralat 400 Bad Request pada rangkaian/pelayan tertentu
+  const db = initializeFirestore(app, {
+    experimentalForceLongPolling: true
+  });
 
-  // Jadikan ia global supaya fungsi asal anda boleh mengaksesnya
   window.db = db;
   window.collection = collection;
   window.getDocs = getDocs;
+  window.getDoc = getDoc;
   window.doc = doc;
   window.setDoc = setDoc;
+
+  // Jalankan muat turun data hanya selepas window.db sah tersedia
+  if (typeof window.muatkanProfilDariAwan === 'function') window.muatkanProfilDariAwan();
+  if (typeof window.muatkanDataAwal === 'function') window.muatkanDataAwal();
 </script>
 </body>
 </html>
